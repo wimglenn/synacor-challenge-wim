@@ -328,6 +328,11 @@ class VM:
                 if s == "dbg":
                     print(vm)
                     s = ""
+                elif s.startswith("r8="):
+                    val = int(s[3:])
+                    self.reg[-1] = val
+                    print(vm)
+                    s = ""
                 elif s == "quit":
                     raise Halt
             self._ins.append("\n")
@@ -437,15 +442,13 @@ path = [
     "use teleporter",
     "take business card",
     "take strange book",
+    "look strange book",
 ]
-
 vm.player.path = path[::-1]
-
 vm.run()
 
-print(vm.player.inventory)
-print(vm._path)
-
+# print(vm.player.inventory)
+# print(vm._path)
 
 # _ + _ * _^2 + _^3 - _ = 399
 # 9,2,5,7,3
