@@ -8,6 +8,8 @@ codes = {
     "pWDWTEfURAdS": "use tablet",
     "rdMkyZhveeIv": "chiseled on the wall of one of the passages",
     "JyDQhSbkpyns": "activate the teleporter",
+    "NBlOWKLbTMgY": "activate the teleporter (patched)",
+    "qo8HqHOwU8Wi": "written on your face",  # mirror image of iW8UwOHpH8op
 }
 
 expected = [
@@ -24,5 +26,9 @@ expected = [
 
 for code, src in codes.items():
     checksum = md5(code.encode()).hexdigest()
-    ok = f"✅ {expected.index(checksum)} " if checksum in expected else "❌"
+    try:
+        i = expected.index(checksum)
+    except ValueError:
+        i = None
+    ok = "❌" if i is None else f"✅ {i} "
     print(f"{code:<12} {ok} ({src})")

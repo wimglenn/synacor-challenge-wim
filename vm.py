@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 import random
 from array import array
-from termcolor import colored
 
 
 class Halt(Exception):
@@ -41,7 +40,7 @@ class Player:
             elif line.startswith("- "):
                 mode.append(line[2:])
             else:
-                print(colored(line, "green"))
+                print(line)
         for thing in things:
             if thing not in self.inventory:
                 self.inventory.append(thing)
@@ -88,6 +87,7 @@ class VM:
         ]
         self.log = []
         self.player = Player(vm=self)
+        self.dbg = False
 
     def step(self):
         # get opcode at instruction pointer
@@ -95,6 +95,8 @@ class VM:
         # get op and number of arguments
         f, n_args = self.ops[opcode]
         args = self.mem[self.i + 1 : self.i + 1 + n_args]
+        if self.dbg:
+            print(f"{self.i}: {f.__name__} {list(args)}")
         f(*args)
         self.i += 1 + n_args
 
@@ -322,16 +324,31 @@ class VM:
                 if self.player.path:
                     s = self.player.autoplay()
                 if s:
-                    print(colored(s, "red"))
+                    print(s)
                 else:
                     s = input("> ")
                 if s == "dbg":
+                    # self.dbg = not self.dbg
+                    # print(f"DEBUG {self.dbg}")
+                    import IPython; IPython.embed()
+                    s = ""
+                elif s == "patch":
+                    print("before patch", self.reg)
+                    # self.reg[0] = 6
+                    self.reg[7] = 25734
+                    self.mem[5511] = 21
+                    self.mem[5512] = 21
+                    self.mem[5517] = 7
+                    print("after patch", self.reg)
+                    s = "use teleporter"
+                elif s.startswith("r7="):
+                    val = int(s[3:] or 25734)
+                    self.reg[7] = val
                     print(vm)
                     s = ""
-                elif s.startswith("r8="):
-                    val = int(s[3:])
-                    self.reg[-1] = val
-                    print(vm)
+                elif s.startswith("setmem"):
+                    _setmem, address, val = s.split()
+                    self.mem[int(address)] = int(val)
                     s = ""
                 elif s == "quit":
                     raise Halt
@@ -458,3 +475,13 @@ vm.run()
 # shiny coin 5
 # concave coin 7
 # corroded coin 3
+
+"""
+          vault (30)
+ *  8  -  1
+ 4  * 11  *
+ +  4  - 18
+22  -  9  *
+
+orb
+"""
